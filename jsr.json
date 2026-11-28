@@ -1,0 +1,12 @@
+{
+	"$schema": "https://jsr.io/schema/config-file.v1.json",
+	"name": "@mrpc/core",
+	"version": "0.0.0",
+	"license": "MIT",
+	"exports": {
+		".": "./src/mod.ts"
+	},
+	"publish": {
+		"include": ["src/**/*.ts", "README.md", "LICENSE", "jsr.json"]
+	}
+}

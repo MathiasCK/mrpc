@@ -1,0 +1,25 @@
+{
+	"name": "@mrpc/core",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"description": "micro RPC — end-to-end typed RPC for TypeScript, zero dependencies.",
+	"author": "mathiasck",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/MathiasCK/mrpc.git"
+	},
+	"packageManager": "bun@1.2.16",
+	"engines": {
+		"node": ">=20"
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"publish:dry": "bunx jsr publish --dry-run"
+	},
+	"devDependencies": {
+		"@types/node": "^22.10.2",
+		"typescript": "5.9.3"
+	}
+}
