@@ -16,9 +16,13 @@
 	},
 	"scripts": {
 		"typecheck": "tsc --noEmit",
+		"changeset": "changeset",
+		"deploy": "bun run scripts/release.ts",
 		"publish:dry": "bunx jsr publish --dry-run"
 	},
 	"devDependencies": {
+		"@changesets/changelog-github": "^2.0.0",
+		"@changesets/cli": "^3.1.0",
 		"@types/node": "^22.10.2",
 		"typescript": "5.9.3"
 	}
