@@ -18,16 +18,17 @@ Define a router as a plain object. Call it in-process or over HTTP with identica
 ## 📦 Install
 
 ```bash
-bunx jsr add @mrpc/core
+npm i @mrpc/core
 ```
 
 <details>
-<summary>Other runtimes</summary>
+<summary>Other package managers</summary>
 
 ```bash
-deno add jsr:@mrpc/core     # Deno
-npx jsr add @mrpc/core      # npm
-pnpm dlx jsr add @mrpc/core # pnpm
+bun add @mrpc/core
+pnpm add @mrpc/core
+yarn add @mrpc/core
+deno add npm:@mrpc/core
 ```
 </details>
 
@@ -128,8 +129,8 @@ mrpc/
 │   ├── fetch.ts      #    HTTP transport (server half)
 │   ├── error.ts      # 🛡️ RPCError + code→status map
 │   └── wire.ts       # 🔌 serializer
-├── jsr.json          # 📦 publish manifest (name, version, exports)
-└── scripts/release.ts # 🚀 local release — changesets → JSR
+├── tsdown.config.ts  # 📦 build — three entries, bundled .js + .d.ts
+└── scripts/release.ts # 🚀 local release — changesets → npm
 ```
 
 ## 🧬 One type, two transports
