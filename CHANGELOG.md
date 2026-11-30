@@ -1,5 +1,11 @@
 # @mrpc/core
 
+## 0.2.0
+
+### Minor Changes
+
+- [`16187e5`](https://github.com/MathiasCK/mrpc/commit/16187e5495a9106372b3d1b6e11d22059c76887b) Thanks [@MathiasCK](https://github.com/MathiasCK)! - Wire up client and server entry points
+
 ## 0.1.0
 
 ### Minor Changes
