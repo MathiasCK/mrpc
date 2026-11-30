@@ -1,12 +1,17 @@
 import { isRPCError, RPCError, type RPCErrorCode } from "./error.ts";
 import { execute } from "./execute.ts";
-import { type AnyProcedure, PROCEDURE, type Router } from "./types.ts";
+import {
+	type AnyProcedure,
+	type ContextOf,
+	PROCEDURE,
+	type Router,
+} from "./types.ts";
 import { decode, encode, type WirePayload } from "./wire.ts";
 
 /** A context value, or a factory given the incoming request. */
-export type RequestContext<TContext> =
-	| TContext
-	| ((request: Request) => TContext | Promise<TContext>);
+export type RequestContext<TContext> = (
+	request: Request,
+) => TContext | Promise<TContext>;
 
 export interface FetchHandlerOptions<TContext> {
 	readonly prefix: string;
@@ -58,9 +63,9 @@ const failure = (error: RPCError): WireError => ({
 });
 
 /** Turns a router into a `Request` → `Response` function. */
-export const createFetchHandler = <TContext, TRouter extends Router<TContext>>(
+export const createFetchHandler = <TRouter extends Router<any>>(
 	router: TRouter,
-	options: FetchHandlerOptions<TContext>,
+	options: FetchHandlerOptions<ContextOf<TRouter>>,
 ): ((request: Request) => Promise<Response>) => {
 	const prefix = options.prefix.replace(/\/$/, "");
 
@@ -110,12 +115,7 @@ export const createFetchHandler = <TContext, TRouter extends Router<TContext>>(
 		}
 
 		try {
-			const context =
-				typeof options.context === "function"
-					? await (
-							options.context as (r: Request) => TContext | Promise<TContext>
-						)(request)
-					: options.context;
+			const context = await options.context(request);
 
 			return json(encode(await execute(procedure, input, context)), 200);
 		} catch (error) {

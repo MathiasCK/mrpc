@@ -98,3 +98,18 @@ export type InferRouterInputs<TRouter> = {
 			? InferRouterInputs<TRouter[K]>
 			: never;
 };
+
+/**
+ * The context a router's procedures require. Depth-bounded so a generic
+ * `Router` (whose index signature is self-referential) terminates.
+ */
+export type ContextOf<
+	TRouter,
+	TDepth extends readonly unknown[] = [],
+> = TDepth["length"] extends 6
+	? never
+	: TRouter extends Procedure<infer TContext, any, any>
+		? TContext
+		: TRouter extends Record<string, unknown>
+			? ContextOf<TRouter[keyof TRouter], [...TDepth, unknown]>
+			: never;
