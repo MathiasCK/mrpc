@@ -80,3 +80,21 @@ export type RouterClient<TRouter> = {
 			? RouterClient<TRouter[K]>
 			: never;
 };
+
+/** The resolved return type of every procedure in a router, mirroring its shape. */
+export type InferRouterOutputs<TRouter> = {
+	[K in keyof TRouter]: TRouter[K] extends Procedure<any, any, infer TOutput>
+		? Awaited<TOutput>
+		: TRouter[K] extends Router
+			? InferRouterOutputs<TRouter[K]>
+			: never;
+};
+
+/** The validated input type of every procedure in a router, mirroring its shape. */
+export type InferRouterInputs<TRouter> = {
+	[K in keyof TRouter]: TRouter[K] extends Procedure<any, infer TInput, any>
+		? TInput
+		: TRouter[K] extends Router
+			? InferRouterInputs<TRouter[K]>
+			: never;
+};
