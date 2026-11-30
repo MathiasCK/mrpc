@@ -1,5 +1,11 @@
 # @mrpc/core
 
+## 0.3.0
+
+### Minor Changes
+
+- [`dcb139b`](https://github.com/MathiasCK/mrpc/commit/dcb139b0059e24f82e5c20ce8309d9632b62ea22) Thanks [@MathiasCK](https://github.com/MathiasCK)! - Add infer type
+
 ## 0.2.0
 
 ### Minor Changes
