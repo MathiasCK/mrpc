@@ -1,5 +1,11 @@
 # @mrpc/core
 
+## 0.4.0
+
+### Minor Changes
+
+- [`26b004f`](https://github.com/MathiasCK/mrpc/commit/26b004fc8728f0a62e0da9e65d6a6164ade8493d) Thanks [@MathiasCK](https://github.com/MathiasCK)! - Fix fetcher context type
+
 ## 0.3.0
 
 ### Minor Changes
