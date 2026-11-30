@@ -1,7 +1,6 @@
 {
 	"name": "@mrpc/core",
 	"version": "0.4.0",
-	"private": true,
 	"type": "module",
 	"description": "micro RPC — end-to-end typed RPC for TypeScript, zero dependencies.",
 	"author": "mathiasck",
@@ -10,20 +9,54 @@
 		"type": "git",
 		"url": "git+https://github.com/MathiasCK/mrpc.git"
 	},
+	"homepage": "https://github.com/MathiasCK/mrpc#readme",
+	"bugs": {
+		"url": "https://github.com/MathiasCK/mrpc/issues"
+	},
+	"keywords": [
+		"rpc",
+		"typescript",
+		"type-safe",
+		"end-to-end",
+		"fetch",
+		"standard-schema"
+	],
 	"packageManager": "bun@1.2.16",
 	"engines": {
 		"node": ">=20"
 	},
+	"sideEffects": false,
+	"exports": {
+		".": {
+			"types": "./dist/mod.d.ts",
+			"default": "./dist/mod.js"
+		},
+		"./client": {
+			"types": "./dist/client.d.ts",
+			"default": "./dist/client.js"
+		},
+		"./server": {
+			"types": "./dist/server.d.ts",
+			"default": "./dist/server.js"
+		}
+	},
+	"files": [
+		"dist"
+	],
+	"publishConfig": {
+		"access": "public"
+	},
 	"scripts": {
+		"build": "tsdown",
 		"typecheck": "tsc --noEmit",
 		"changeset": "changeset",
-		"deploy": "bun run scripts/release.ts",
-		"publish:dry": "bunx jsr publish --dry-run"
+		"deploy": "bun run scripts/release.ts"
 	},
 	"devDependencies": {
 		"@changesets/changelog-github": "^2.0.0",
 		"@changesets/cli": "^3.1.0",
 		"@types/node": "^22.10.2",
+		"tsdown": "^0.23.7",
 		"typescript": "5.9.3"
 	}
 }

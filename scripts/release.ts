@@ -1,22 +1,32 @@
 /**
- * Releases @mrpc/core to JSR from a local machine.
+ * Releases @mrpc/core to npm from a local machine.
  *
  *   bun run deploy          # prompts before publishing
  *   bun run deploy --yes    # no prompt
  *
  * The version bump is committed and tagged *before* the publish, and pushed
  * only after it succeeds: a failed publish leaves nothing on the remote, and
- * JSR never holds a version that no commit corresponds to.
+ * npm never holds a version that no commit corresponds to.
  */
 
 import { spawn } from "node:child_process";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { createInterface } from "node:readline/promises";
 
 const BRANCH = process.env.RELEASE_BRANCH ?? "main";
 
-/** Paths that must appear in the publish. Grow this as `exports` grows. */
-const REQUIRED_FILES = ["src/mod.ts", "src/client.ts", "src/server.ts"];
+/**
+ * Paths that must appear in the tarball. A release that silently drops an
+ * entry point is the failure mode this guards against — including one `.d.ts`,
+ * since a build that emits JS but no declarations installs fine and then has
+ * no types.
+ */
+const REQUIRED_FILES = [
+	"dist/mod.js",
+	"dist/client.js",
+	"dist/server.js",
+	"dist/mod.d.ts",
+];
 
 type ExecResult = {
 	exitCode: number;
@@ -108,23 +118,8 @@ const readManifest = async () =>
 	JSON.parse(await readFile("package.json", "utf8")) as {
 		name?: string;
 		version?: string;
+		scripts?: Record<string, string>;
 	};
-
-/**
- * changesets writes package.json; JSR reads jsr.json. Nothing else keeps the
- * two in step, so without this a release publishes whatever jsr.json last
- * happened to say.
- */
-const syncJsrVersion = async (version: string) => {
-	const config = JSON.parse(await readFile("jsr.json", "utf8")) as Record<
-		string,
-		unknown
-	>;
-
-	config.version = version;
-
-	await writeFile("jsr.json", `${JSON.stringify(config, null, "\t")}\n`);
-};
 
 const confirm = async (question: string) => {
 	if (!process.stdin.isTTY) {
@@ -221,11 +216,21 @@ const preflight = async () => {
 
 	await ensureGithubToken();
 
-	if (!process.env.JSR_TOKEN) {
-		info("No JSR_TOKEN — `jsr publish` will open a browser to authenticate.");
+	// `exec`, not `capture` — `run` dies on a non-zero exit, so the advice below
+	// would be unreachable behind the generic "command failed" message.
+	const whoami = await exec("npm", ["whoami"]);
+
+	if (whoami.exitCode !== 0) {
+		die(
+			"✖  Not logged in to npm. Run `npm login`.",
+			"",
+			"   Publishing @mrpc/core also needs membership of the `mrpc` org.",
+		);
 	}
 
-	info(`${pending.length} pending changeset(s).`);
+	info(
+		`${pending.length} pending changeset(s), publishing as ${whoami.stdout.trim()}.`,
+	);
 };
 
 const release = async () => {
@@ -238,54 +243,51 @@ const release = async () => {
 	info("Applying changesets (package.json + CHANGELOG.md)…");
 	await run("bunx", ["changeset", "version"], { interactive: true });
 
+	const { name = "this package", version, scripts = {} } = await readManifest();
+
 	if (!(await capture("git", ["status", "--porcelain"]))) {
 		die(
 			"✖  changeset version changed nothing.",
 			"",
-			"   Check `privatePackages.version` is true in .changeset/config.json.",
+			`   Do the pending changesets target "${name}"?`,
 		);
 	}
-
-	const { name = "this package", version } = await readManifest();
 
 	if (!version) die("✖  No version in package.json after changeset version.");
 
 	info(`Releasing ${name}@${version}`);
 
-	info("Syncing jsr.json…");
-	await syncJsrVersion(version);
-
 	info("Typechecking…");
 	await run("bun", ["run", "typecheck"]);
 
-	info("Inspecting the publish…");
-		const packed = await exec("bunx", [
-			"jsr",
-			"publish",
-			"--dry-run",
-			"--allow-dirty",
-		]);
+	if (scripts.build) {
+		info("Building…");
+		await run("bun", ["run", "build"]);
+	}
 
+	info("Inspecting the tarball…");
+	// --dry-run writes no file; the listing goes to stderr, hence both streams.
+	const packed = await exec("npm", ["pack", "--dry-run"]);
 	const listing = `${packed.stdout}${packed.stderr}`;
 
 	console.log(listing);
 
-	if (packed.exitCode !== 0) die("✖  `jsr publish --dry-run` failed.");
+	if (packed.exitCode !== 0) die("✖  `npm pack --dry-run` failed.");
 
 	const missing = REQUIRED_FILES.filter((file) => !listing.includes(file));
 
 	if (missing.length > 0) {
 		die(
-			`✖  Missing from the publish: ${missing.join(", ")}`,
+			`✖  Missing from the tarball: ${missing.join(", ")}`,
 			"",
-			'   Check "publish.include" in jsr.json.',
+			'   Check "files" in package.json, and that the build produced them.',
 		);
 	}
 
 	if (
 		!assumeYes &&
 		!(await confirm(
-			`\nPublish ${name}@${version} to JSR? This cannot be undone.`,
+			`\nPublish ${name}@${version} to npm? This cannot be undone.`,
 		))
 	) {
 		die(
@@ -294,18 +296,12 @@ const release = async () => {
 	}
 
 	info("Committing and tagging…");
-	await run("git", [
-		"add",
-		"package.json",
-		"jsr.json",
-		"CHANGELOG.md",
-		".changeset",
-	]);
+	await run("git", ["add", "package.json", "CHANGELOG.md", ".changeset"]);
 	await run("git", ["commit", "--message", `Release ${name}@${version}`]);
 	await run("git", ["tag", `v${version}`]);
 
 	info("Publishing…");
-	await run("bunx", ["jsr", "publish"], { interactive: true });
+	await run("npm", ["publish", "--access", "public"], { interactive: true });
 
 	info("Pushing…");
 	await run("git", ["push", "origin", BRANCH, "--follow-tags"]);
