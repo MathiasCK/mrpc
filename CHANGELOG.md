@@ -1,5 +1,11 @@
 # @mrpc/core
 
+## 0.5.0
+
+### Minor Changes
+
+- [`53ad83a`](https://github.com/MathiasCK/mrpc/commit/53ad83a4ac6b411459b2556f01694881e37f3187) Thanks [@MathiasCK](https://github.com/MathiasCK)! - Move from JSR to npm
+
 ## 0.4.0
 
 ### Minor Changes
