@@ -1,10 +1,14 @@
-/**
- * Registry symbol, so two copies of mrpc in one process still recognise each
- * other's errors. `instanceof` cannot be relied on across module graphs.
- */
-export const RPC_ERROR: unique symbol = Symbol.for("mrpc.error");
+export type RPCErrorCode =
+	| "BAD_REQUEST"
+	| "UNAUTHORIZED"
+	| "FORBIDDEN"
+	| "NOT_FOUND"
+	| "CONFLICT"
+	| "UNPROCESSABLE_CONTENT"
+	| "TOO_MANY_REQUESTS"
+	| "INTERNAL_SERVER_ERROR";
 
-export const RPC_ERROR_STATUS = {
+export const RPC_ERROR_STATUS: Readonly<Record<RPCErrorCode, number>> = {
 	BAD_REQUEST: 400,
 	UNAUTHORIZED: 401,
 	FORBIDDEN: 403,
@@ -13,9 +17,9 @@ export const RPC_ERROR_STATUS = {
 	UNPROCESSABLE_CONTENT: 422,
 	TOO_MANY_REQUESTS: 429,
 	INTERNAL_SERVER_ERROR: 500,
-} as const satisfies Record<string, number>;
+};
 
-export type RPCErrorCode = keyof typeof RPC_ERROR_STATUS;
+export const RPC_ERROR: unique symbol = Symbol.for("mrpc.error");
 
 export interface RPCErrorOptions {
 	readonly message?: string;

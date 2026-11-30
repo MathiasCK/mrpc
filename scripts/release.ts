@@ -16,7 +16,7 @@ import { createInterface } from "node:readline/promises";
 const BRANCH = process.env.RELEASE_BRANCH ?? "main";
 
 /** Paths that must appear in the publish. Grow this as `exports` grows. */
-const REQUIRED_FILES = ["src/mod.ts"];
+const REQUIRED_FILES = ["src/mod.ts", "src/client.ts", "src/server.ts"];
 
 type ExecResult = {
 	exitCode: number;
